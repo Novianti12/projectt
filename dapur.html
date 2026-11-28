@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bon Dapur – Keday 70</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Courier New',Courier,monospace;background:#e9e4da;color:#000;padding:16px}
+.tools{max-width:420px;margin:0 auto 14px;display:flex;gap:8px;flex-wrap:wrap}
+.tools button{flex:1;padding:12px;font:700 15px system-ui,sans-serif;border:2px solid #1a1008;border-radius:8px;background:#c9962a;color:#1a1008;cursor:pointer}
+.tools button.alt{background:#fff}
+.ticket{width:80mm;max-width:100%;margin:0 auto;background:#fff;padding:5mm 4mm;font-size:14px;line-height:1.35;font-weight:700}
+.c{text-align:center}.big{font-size:22px}.hr{border-top:2px dashed #000;margin:8px 0}
+.row{display:flex;gap:8px;margin:5px 0}.q{min-width:34px;font-size:18px}.n{flex:1;font-size:16px;word-break:break-word}
+.box{border:3px solid #000;padding:6px;text-align:center;margin:8px 0;font-size:16px}
+.s{font-weight:400;font-size:12px}
+.err{max-width:420px;margin:30px auto;background:#fff;padding:20px;border-radius:8px;font-family:system-ui,sans-serif}
+@page{size:80mm auto;margin:0}
+@media print{body{background:#fff;padding:0}.tools{display:none}.ticket{width:80mm;padding:3mm}}
+</style>
+</head>
+<body>
+<div class="tools" id="tools" hidden><button id="pr">🖨️ Cetak bon dapur</button><button id="cp" class="alt">Salin teks</button></div>
+<div id="out"></div>
+<script>
+(function(){
+var out=document.getElementById('out');
+function dec(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return JSON.parse(decodeURIComponent(escape(atob(s))))}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function rp(n){return 'Rp '+Number(n).toLocaleString('id-ID')}
+var p=new URLSearchParams(location.search),o;
+try{o=dec(p.get('d')||'');if(!o||!o.it)throw 0}catch(e){var er=el('div','err');er.textContent='Bon tidak valid. Buka dari link di pesan WhatsApp pesanan.';out.appendChild(er);return}
+var t=el('div','ticket');
+function add(x){t.appendChild(x)}
+var h=el('div','c big','KEDAY 70');add(h);
+add(el('div','c','BON DAPUR · '+(o.c||'-').toUpperCase()));
+add(el('div','c s',new Date(o.ts||Date.now()).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+' WIB'));
+add(el('div','hr'));
+add(el('div','big',(o.a||'-')+' · MEJA '+(o.m||'-')));
+add(el('div','', 'Nama : '+(o.nm||'-')));
+add(el('div','', 'Kode : '+(o.k||'-')));
+add(el('div','hr'));
+var plain=['KEDAY 70 - BON DAPUR - '+o.c,(o.a||'')+' MEJA '+(o.m||''),'Nama: '+o.nm,'Kode: '+o.k,''];
+o.it.forEach(function(i){var r=el('div','row');r.appendChild(el('div','q',i[1]+'x'));r.appendChild(el('div','n',i[0]));add(r);plain.push(i[1]+'x '+i[0])});
+if(o.nt){add(el('div','hr'));add(el('div','','CATATAN: '+o.nt));plain.push('','CATATAN: '+o.nt)}
+add(el('div','hr'));
+var tunai=o.py==='Tunai';
+add(el('div','box',tunai?'TUNAI - BELUM BAYAR\nTagih di kasir':'QRIS - SUDAH BAYAR\n(cek mutasi)'));
+t.lastChild.style.whiteSpace='pre-line';
+add(el('div','c','TOTAL '+rp(o.tt)));
+add(el('div','hr'));add(el('div','c s','-- selesai --'));
+plain.push('',tunai?'TUNAI - BELUM BAYAR (tagih di kasir)':'QRIS - SUDAH BAYAR (cek mutasi)','TOTAL '+rp(o.tt));
+out.appendChild(t);
+document.getElementById('tools').hidden=false;
+document.getElementById('pr').onclick=function(){window.print()};
+document.getElementById('cp').onclick=function(){var b=this;(navigator.clipboard?navigator.clipboard.writeText(plain.join('\n')):Promise.reject()).then(function(){b.textContent='Tersalin ✓'}).catch(function(){b.textContent='Gagal menyalin'})};
+if(p.get('p')==='1')setTimeout(function(){window.print()},400);
+})();
+</script>
+</body>
+</html>
